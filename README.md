@@ -36,6 +36,7 @@ This guide works alongside these others:
 * [CLI Cheat Sheet](https://github.com/ImmuneMoon/CLI-Cheat-Sheet) - Installing Git with winget, and everyday Git commands such as `status`, `add`, `commit`, `pull` and `push`.
 * [Connecting a Custom Domain to Firebase App Hosting](https://github.com/ImmuneMoon/Connecting-a-Custom-Domain-to-Firebase-App-Hosting) - GitHub Desktop, signing in to `gh`, and keeping secrets out of Git with `.gitignore`.
 * [Packaging Windows Apps with PyInstaller and Inno Setup](https://github.com/ImmuneMoon/Packaging-Windows-Apps-PyInstaller-Inno-Setup) - Building the installers and zips you publish as releases.
+* [Hosting App Releases on Your Own Domain with Cloudflare R2](https://github.com/ImmuneMoon/Hosting-App-Releases-on-Your-Own-Domain) - Moving releases off GitHub to your own domain, for example before making the repository private.
 * [Web Developer Careers, Portfolio and Freelancing](https://github.com/ImmuneMoon/Web-Developer-Careers-Portfolio-and-Freelancing#33-the-github-profile) - Making your GitHub profile and pinned repositories work as a portfolio.
 * [Open Source and Developer Communities](https://github.com/ImmuneMoon/Open-Source-and-Developer-Communities#6-your-first-contribution-step-by-step) - Forks and pull requests, for contributing to someone else's repository.
 * [PDF and Document Tools](https://github.com/ImmuneMoon/PDF-and-Document-Tools) - Building the PDFs you might publish, such as a guide's downloadable copy.
