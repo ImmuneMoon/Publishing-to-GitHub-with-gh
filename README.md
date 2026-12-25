@@ -90,13 +90,23 @@ You need both. If Git isn't installed yet, the [CLI Cheat Sheet](https://github.
    ```powershell
    winget install --id GitHub.cli --source winget
    ```
+   To open PowerShell: press the **Windows key**, type `powershell`, and press **Enter**. `winget install` downloads and installs a program; `--id GitHub.cli` names the exact package, and `--source winget` takes it from winget's own catalog.
+   - **First time using winget,** it may ask `Do you agree to all the source agreements terms?`: `Y` and **Enter** accepts the package sources' terms and carries on, `N` stops.
+   - Windows may ask **Do you want to allow this app to make changes to your device?** (unsure, it depends on the install): **Yes** lets it finish, **No** cancels.
+   - **Went well:** `Successfully installed`.
+   - **`No package found matching input criteria.`:** the ID is mistyped. Copy it from the command above.
+   - **The window** can be closed once it says `Successfully installed`; step 2 needs a new one anyway.
 2. **Open a new terminal window.** The installer changes your PATH, and in Windows Terminal a new tab isn't enough. It has to be a new window.
 3. Check it worked:
    ```powershell
    gh --version
    ```
+   This prints the installed version.
+   - **Went well:** a line starting `gh version` with a number and date, then a link to that version's release page.
+   - **`The term 'gh' is not recognized`:** this window was opened before the install finished. Close it, and open a new PowerShell window (Windows key, `powershell`, **Enter**).
+   - **The window:** keep it open for Section 3.
 
-To update it later, run `winget upgrade --id GitHub.cli --source winget`. You can also download an `.msi` installer from the [GitHub CLI releases page](https://github.com/cli/cli/releases/latest).
+To update it later, run `winget upgrade --id GitHub.cli --source winget` (`upgrade` installs a newer version if there is one; it prints `Successfully installed` when done, or that no newer version was found). You can also download an `.msi` installer from the [GitHub CLI releases page](https://github.com/cli/cli/releases/latest).
 
 **macOS:** `brew install gh`. **Linux:** see the [installation instructions](https://github.com/cli/cli#installation) for your distribution's package.
 
@@ -106,6 +116,19 @@ To update it later, run `winget upgrade --id GitHub.cli --source winget`. You ca
 
 Run `gh auth login` and answer its questions. [Section 12 of the custom-domain guide](https://github.com/ImmuneMoon/Connecting-a-Custom-Domain-to-Firebase-App-Hosting#12-signing-in-the-github-command-line) walks through each answer. The important one here is **Authenticate Git with your GitHub credentials? Yes**, which lets `git push` use the same sign-in.
 
+Run it in PowerShell (press the **Windows key**, type `powershell`, and press **Enter**). Move between answers with the arrow keys and press **Enter** to choose. The questions, in order:
+
+1. **Where do you use GitHub?** **GitHub.com** (the public GitHub, not a company's own GitHub server).
+2. **Preferred protocol?** **HTTPS** (how Git talks to GitHub; it needs no SSH key).
+3. **Authenticate Git with your GitHub credentials?** **Yes** (Git then uses this sign-in when you push, without asking for a password).
+4. **How would you like to authenticate?** **Login with a web browser** (rather than pasting a token).
+
+It then shows a one-time code (like `ABCD-1234`) and asks you to press **Enter** to open GitHub in your browser. In the browser, sign in to GitHub if asked, paste or type the code, and click **Authorize** on the page that follows. Then switch back to PowerShell.
+
+- **Went well:** a line saying authentication is complete, and one saying you're logged in as your GitHub username.
+- **The browser didn't open:** open it yourself, type `github.com/login/device` in the address bar, press **Enter**, and type the code.
+- **The window** can be closed afterwards: the sign-in is kept.
+
 Then check it:
 
 ```powershell
@@ -113,6 +136,10 @@ gh auth status
 ```
 
 It shows which account you're signed in as, how Git is set to connect, and the token's **scopes** (what it's allowed to do). The minimum set is `repo`, `read:org` and `gist`, which is enough for everything here except deleting (Section 10).
+
+- **Went well:** `Logged in to github.com account` and your username, then `Git operations protocol: https`, a `Token:` line with most of it hidden as `*`, and `Token scopes:`.
+- **`You are not logged into any GitHub hosts.`:** run `gh auth login` again.
+- **The window** can be closed afterwards.
 
 ---
 
@@ -123,6 +150,7 @@ Every commit records a name and an email address, and on a public repository any
 GitHub gives every account a private **noreply** address, so you don't have to publish your real one:
 
 1. On GitHub, click your profile picture ▸ **Settings** ▸ **Emails** (under **Access**).
+   To get there: open your web browser, click in the address bar at the top, type `github.com`, and press **Enter**. Click **Sign in** at the top right and sign in. Your profile picture is at the top right of the page; **Settings** is in the menu it opens, and **Emails** is in the list on the left.
 2. Tick **Keep my email addresses private**. The text under it shows your noreply address.
 3. Also tick **Block command line pushes that expose my email**. GitHub then refuses any push whose commits use your private address.
 
@@ -138,6 +166,11 @@ The address looks like this:
 gh api user --jq ".id"
 ```
 
+Switch back to PowerShell to run it. `gh api user` asks GitHub for your account's details, and `--jq ".id"` picks out just the number.
+
+- **Went well:** a single number, such as `12345678`.
+- **An error about logging in:** sign in first (Section 3).
+
 Accounts that turned on **Keep my email addresses private** before 18 July 2017 may have the older form, `<username>@users.noreply.github.com`.
 
 Now tell Git, for every repository on this PC:
@@ -149,6 +182,12 @@ git config --global user.email "<id>+<username>@users.noreply.github.com"
 
 For one repository only, run the same commands inside its folder without `--global`. Check what Git will use with `git config user.email`.
 
+`git config --global` saves a setting for every repository on this PC. Put your name and noreply address inside the quotes, in place of the placeholders.
+
+- **Went well:** no output from the two `git config --global` lines. `git config user.email` then prints your noreply address.
+- **`The term 'git' is not recognized`:** Git isn't installed (Section 1), or this window opened before it was. Install it, then open a new PowerShell window.
+- **The window** can be closed afterwards: the settings are saved.
+
 > **Committed with the wrong details?** If you haven't pushed yet, fix the last commit with `git commit --amend --reset-author --no-edit`. Commits already pushed to a public repository are best left alone, unless the repository is brand new and nobody else has a copy.
 
 ---
@@ -159,26 +198,41 @@ For one repository only, run the same commands inside its folder without `--glob
    ```powershell
    cd <your-folder>
    ```
-2. Before anything else, create a **`.gitignore`** listing what must never be published: passwords, API keys, `.env` files, build output. Section 6 shows what to list and how to check it. The [custom-domain guide](https://github.com/ImmuneMoon/Connecting-a-Custom-Domain-to-Firebase-App-Hosting) covers this for web projects. If the folder has PDFs or images, add the `.gitattributes` from Section 12 now too.
+   The easiest way: in File Explorer, open the folder, click in the address bar at the top, type `powershell`, and press **Enter**. A PowerShell window opens already in that folder. Otherwise, `cd` moves an open window into the folder: type its full path in place of `<your-folder>`. Use this one window for every step below.
+2. Before anything else, create a **`.gitignore`** (a text file in the folder's top level; Section 6.1 shows how to save it from Notepad) listing what must never be published: passwords, API keys, `.env` files, build output. Section 6 shows what to list and how to check it. The [custom-domain guide](https://github.com/ImmuneMoon/Connecting-a-Custom-Domain-to-Firebase-App-Hosting) covers this for web projects. If the folder has PDFs or images, add the `.gitattributes` from Section 12 now too.
 3. Turn the folder into a Git repository, with `main` as its branch:
    ```powershell
    git init -b main
    ```
    Without `-b main`, Git names the first branch `master` (until Git 3.0), unless you've changed its `init.defaultBranch` setting.
+   - **Went well:** `Initialized empty Git repository in` and your folder's path, ending in `.git/`.
+   - **`Reinitialized existing Git repository`:** the folder was already a Git repository. Nothing was lost; carry on.
 4. Stage everything, then **read the list** before committing. Anything secret here is about to go public:
    ```powershell
    git add .
    git status
    ```
+   `git add .` stages every file in this folder and below (`.` means "here"), except those `.gitignore` lists. `git status` shows what's staged.
+   - **Went well:** `On branch main`, `No commits yet`, then `Changes to be committed:` and a `new file:` line for each file. Check no `.env`, key or password file is in it.
+   - **A secret file is in the list:** add it to `.gitignore`, then run `git rm --cached` and the file's name to unstage it (Section 6.1), and run `git status` again.
+   - **`LF will be replaced by CRLF` warnings:** harmless (Section 12.1).
 5. Make the first commit:
    ```powershell
    git commit -m "First version"
    ```
+   This saves the staged files as the first commit; `-m` gives its message.
+   - **Went well:** `[main (root-commit)` and a short ID, then `First version` and a count of files changed.
+   - **`Author identity unknown`:** your name and email aren't set. Set them (Section 4), and run the commit again.
 6. Create the repository on GitHub and push to it, in one command:
    ```powershell
    gh repo create <owner>/<repo> --public --source=. --remote=origin --push `
      --description "A short description of the project"
    ```
+   Paste both lines together. The options are explained in the table below.
+   - **Went well:** `Created repository <owner>/<repo> on GitHub` with its web address, then `Added remote` and `Pushed commits to`. Open that address in your browser to see it on GitHub.
+   - **`Name already exists on this account`:** pick another name, or see Section 13.
+   - **A push blocked because it contains a secret:** see Section 6.
+   - **The window:** keep it open until the prompt comes back. Closing it can stop the push partway. Then it can be closed.
 
 | Option | What it does |
 |---|---|
@@ -210,15 +264,19 @@ A **secret** is anything that lets someone act as you or your app: passwords, AP
    *.key
    ```
    The `!` line makes an exception, so the example file below can still be committed.
+   To add them: if the folder has a `.gitignore`, right-click it in File Explorer, choose **Open with**, then **Notepad**, paste the lines at the end, and save with **Ctrl+S**. If not, open Notepad (press the **Windows key**, type `notepad`, press **Enter**), paste the lines, choose **File** ▸ **Save as**, open your project folder, set **Save as type** to **All files (\*.\*)** so Notepad doesn't add `.txt`, type `.gitignore` as the **File name**, and click **Save**.
 3. Commit a **`.env.example`** that lists the names your project needs, with placeholder values, so others know what to set:
    ```
    API_KEY=<your-api-key>
    ```
+   Save it from Notepad the same way, as `.env.example`. Keep the placeholder: never put a real key in this file.
 4. Check that Git really ignores the file:
    ```powershell
    git check-ignore -v .env
    ```
    It prints the `.gitignore` rule that matches. If it prints nothing, the file isn't ignored.
+   - **Went well:** a line such as `.gitignore:2:.env` followed by `.env`: the file, the line number and the rule that matched.
+   - **Nothing printed:** check the `.env` line is in `.gitignore`, that the file is saved, and that it isn't named `.gitignore.txt`.
 
 **`.gitignore` doesn't affect files Git already tracks.** If `.env` was committed before you ignored it, stop tracking it. This keeps the file on your PC:
 
@@ -226,6 +284,11 @@ A **secret** is anything that lets someone act as you or your app: passwords, AP
 git rm --cached .env
 git commit -m "Stop tracking .env"
 ```
+
+`git rm --cached` removes the file from Git only (`--cached`), not from your folder. The commit records that.
+
+- **Went well:** `rm '.env'`, then the commit's summary with `1 file changed`.
+- **`did not match any files`:** Git wasn't tracking `.env`, so there's nothing to do.
 
 That only removes it from future commits. Its contents are still in the history, so if it was ever pushed, follow Section 6.3.
 
@@ -236,11 +299,17 @@ That only removes it from future commits. Its contents are still in the history,
    ```powershell
    winget install --id Gitleaks.Gitleaks --source winget
    ```
+   This installs Gitleaks the same way as `gh` in Section 2. **Went well:** `Successfully installed`. If `gitleaks` is then not recognized, open a new PowerShell window in the repository's folder.
 3. Inside the repository, scan every commit, then the files you haven't committed yet:
    ```powershell
    gitleaks git -v --redact
    gitleaks dir -v --redact
    ```
+   Run them in PowerShell in the repository's folder. `gitleaks git` scans the commit history, `gitleaks dir` scans the files in the folder, and `-v` (verbose) prints each finding.
+   - **Went well:** a few lines ending with `no leaks found`.
+   - **`leaks found:`** and a number: each finding above it names the file and line. Take the secret out, and if it was ever pushed, follow Section 6.3.
+   - **The window** can be closed afterwards.
+
    Each finding shows the file, line and commit. `--redact` hides the secret itself in the output, which helps if you're sharing your screen. Older guides use `gitleaks detect` and `gitleaks protect`, which version 8.19 deprecated in favor of `git` and `dir`.
 
 GitHub also checks for you, but only in some places:
@@ -258,7 +327,9 @@ GitHub's checks only recognize known formats, and you can choose to bypass a blo
 1. **Revoke or rotate the secret first,** at the service that issued it: create a new key and delete the old one. GitHub's documentation puts this first, because once the old key stops working, the leak can't be used. Assume it's been copied, even if the repository was public for only a few minutes.
 2. **Don't rely on deleting it.** Deleting the file, or committing a version without the line, leaves the secret in the earlier commits, where anyone can still read it.
 3. **Put the new key where it's used,** such as your `.env` file or your hosting provider's settings.
+   - **If the service shows the new key only once,** leave that page open in its own tab, and do step 3 in a **new browser tab** (**Ctrl+T**) or your editor until the new key is in place and working.
 4. **Clean the history only if you need to.** GitHub's guide [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) uses the separate `git filter-repo` tool. Rewriting history changes commit IDs and needs a force push, and it can't reach forks or other people's clones. Once the key is rotated, you may not need it at all.
+5. **Close the tabs and files that showed the key,** once the new key works where it's used.
 
 ### 6.4 When a "public" key stops being safe: Google API keys and Gemini
 
@@ -272,7 +343,7 @@ Some keys are meant to be seen. A website that shows a Google map, or uses Fireb
 
 The lesson for any project: **a key is only as safe as everything it can reach, and that can change after you publish it.** So:
 
-1. **Give every key the narrowest restrictions it can have.** In the Google Cloud console, open **APIs & Services** ▸ **Credentials**. A warning icon next to a key means it's unrestricted. Under **API restrictions**, allow only the APIs that key needs, and for a key used in a web page, add a **Websites** (HTTP referrer) restriction too.
+1. **Give every key the narrowest restrictions it can have.** In the Google Cloud console, open **APIs & Services** ▸ **Credentials**. To get there: open your web browser, click in the address bar, type `console.cloud.google.com`, press **Enter**, and sign in with your Google account. Choose your project with the project picker at the top of the page, then open the menu (☰) at the top left and choose **APIs & Services** ▸ **Credentials**. Each key is listed by the name it was given; click that name to change its restrictions. A warning icon next to a key means it's unrestricted. Under **API restrictions**, allow only the APIs that key needs, and for a key used in a web page, add a **Websites** (HTTP referrer) restriction too.
 2. **Use separate keys for separate jobs,** such as one for the map on your site and a different, never-published one for anything server-side.
 3. **Check which APIs each project has turned on,** under **APIs & Services** ▸ **Enabled APIs & services**, especially after adding an AI feature.
 4. **If an unrestricted key has ever been public, rotate it:** create a new, restricted key, put it where it's used, then disable the old one, as in Section 6.3.
@@ -287,6 +358,12 @@ The lesson for any project: **a key is only as safe as everything it can reach, 
 ```powershell
 gh repo edit <owner>/<repo> --add-topic windows,guide,powershell
 ```
+
+Run it in PowerShell (any folder will do, since the repository is named). `--add-topic` takes the topics separated by commas, with no spaces.
+
+- **Went well:** the prompt comes back with no error. The topics then show under the description on the repository's page on GitHub.
+- **An error naming a topic:** it breaks the rules below. Fix it, and run the command again.
+- **The window** can be closed afterwards.
 
 - Topics use lowercase letters, numbers and hyphens, up to 50 characters each.
 - A repository can have up to 20.
@@ -312,6 +389,9 @@ gh repo view <owner>/<repo>
 
 This prints the description and README as GitHub has them. Add `--web` to open the page in your browser.
 
+- **Went well:** the repository's name and description, then the README's text.
+- **`Could not resolve to a Repository`:** the name is mistyped, or it's private and you're signed in as another account (`gh auth status`, Section 3).
+
 ### 8.2 The latest commit
 
 Compare the commit on your PC with the one on GitHub:
@@ -322,6 +402,11 @@ git ls-remote origin refs/heads/main
 ```
 
 Both print a long commit ID (a **SHA**). If they match, GitHub has exactly your latest commit.
+
+Run them in PowerShell in your project folder. `git rev-parse HEAD` prints your latest commit's ID, and `git ls-remote origin refs/heads/main` asks GitHub (`origin`) for its `main` branch's ID. The second line shows the ID, then `refs/heads/main`.
+
+- **The IDs differ:** push your latest commit with `git push`, and check again.
+- **The second command prints nothing:** GitHub has no `main` branch yet. Push first (Section 5).
 
 ### 8.3 A single file
 
@@ -343,6 +428,12 @@ git hash-object --no-filters "$env:TEMP\live-README.md"
 git rev-parse HEAD:README.md
 ```
 
+Paste all five lines into PowerShell in your project folder, with your own `<owner>` and `<repo>`. The first line stores your latest commit's ID in `$sha`, the second builds the raw address from it, `Invoke-WebRequest` downloads that file to your temporary folder (`$env:TEMP`), and the two `git` lines print the Git hash of the downloaded copy and of your commit's copy.
+
+- **Windows PowerShell may show a security warning** before downloading, asking whether to continue (unsure, it depends on your updates). The file is only saved, not run, so `Y` and **Enter** carries on.
+- **`(404) Not Found`:** the owner, repository or file name is wrong, or the repository is private (use the `gh api` command below instead).
+- **The window** can be closed afterwards.
+
 The last two lines should print the same ID. This compares what Git stored, so it isn't thrown off by Windows line endings in your working copy, as comparing the file on your disk with `Get-FileHash` can be.
 
 For a **private** repository, raw addresses need you to be signed in. Ask the API for the file's hash instead:
@@ -350,6 +441,8 @@ For a **private** repository, raw addresses need you to be signed in. Ask the AP
 ```powershell
 gh api "repos/<owner>/<repo>/contents/README.md?ref=$sha" --jq ".sha"
 ```
+
+Run it in the same window, after the `$sha = git rev-parse HEAD` line above. It prints GitHub's hash of the file at that commit, which should match `git rev-parse HEAD:README.md`.
 
 ---
 
@@ -365,7 +458,13 @@ gh release create v1.0.0 MyApp-Setup-1.0.0.exe MyApp-1.0.0.zip `
 - **`v1.0.0`** is the tag. If it doesn't exist yet, GitHub creates it from the latest commit on your default branch. Use `--target <branch>` to tag a different branch.
 - **The files** after the tag are uploaded as downloads. Each must be under 2 GiB. To give one a friendlier label, add it after `#`, such as `"MyApp-1.0.0.zip#Portable version"`.
 - **`--notes-file <file>`** reads longer notes from a file. **`--generate-notes`** writes them from your commits and pull requests.
-- **`--draft`** saves it without publishing, so you can check it on GitHub first. **`--prerelease`** marks it as a test version.
+- **`--draft`** saves it without publishing, so you can check it on GitHub first. To publish it afterwards, open the address it prints in your browser, click the edit button for the release (unsure of its label), and click **Publish release**. **`--prerelease`** marks it as a test version.
+
+Run it in PowerShell in your project folder (in File Explorer, open the folder, click in the address bar at the top, type `powershell`, and press **Enter**), with the files to upload in that folder or named with their path. Paste both lines together: the backtick (`` ` ``) continues the command on the next line.
+
+- **Went well:** it uploads the files, then prints the release's web address, ending in `/releases/tag/v1.0.0`. Open it in your browser to see the release on GitHub.
+- **An error that a file can't be found:** the file name or path is wrong. Check it in File Explorer.
+- **The window:** keep it open until the address prints. Closing it stops the upload. Then it can be closed.
 
 Afterwards:
 
@@ -375,6 +474,8 @@ gh release upload v1.0.0 extra-file.zip
 ```
 
 `gh release upload --clobber` replaces a file with the same name, but if the upload fails, the old file is already gone.
+
+`gh release list` shows the repository's releases, one per line, with its title, tag and date; the newest is marked `Latest`. `gh release upload` adds another file to the release with that tag. Run both in the project folder; the window can be closed once the prompt comes back.
 
 To build the files to release, see [Packaging Windows Apps with PyInstaller and Inno Setup](https://github.com/ImmuneMoon/Packaging-Windows-Apps-PyInstaller-Inno-Setup). Releasing a game? [Learn Game Development](https://github.com/ImmuneMoon/Learn-Game-Development#8-shipping-your-game) covers what to ship and where.
 
@@ -388,21 +489,28 @@ To build the files to release, see [Packaging Windows Apps with PyInstaller and 
 gh repo archive <owner>/<repo>
 ```
 
+Run it in PowerShell. It asks whether to archive `<owner>/<repo>` (unsure of the exact wording): `y` and **Enter** archives it, anything else stops. **Went well:** a line saying the repository was archived. To undo it, open the repository on GitHub, then **Settings**, and **Unarchive this repository** near the bottom (unsure of the label).
+
 Deleting is permanent. `gh` isn't allowed to delete by default, so you add that permission, delete, then take the permission away again:
 
 1. Add the `delete_repo` scope. A browser window opens to approve it:
    ```powershell
    gh auth refresh -s delete_repo
    ```
+   `-s` adds a scope (a permission) to your sign-in. It shows a one-time code and asks you to press **Enter** to open GitHub in your browser, as in Section 3. In the browser, type the code, click **Authorize**, then switch back to PowerShell. **Went well:** a line saying authentication is complete.
 2. Delete the repository. Type its full name, so there's no doubt which one:
    ```powershell
    gh repo delete <owner>/<repo>
    ```
    It asks you to confirm. `--yes` skips the question, but only when you name the repository.
+   - **The question** asks you to type the repository's full name, `<owner>/<repo>`, to confirm deletion. Typing it exactly and pressing **Enter** deletes it for good; anything else stops.
+   - **Went well:** a line saying the repository was deleted.
+   - **An error mentioning `delete_repo`:** step 1 didn't finish. Run it again.
 3. Remove the scope again, so a mistyped command can't delete anything later:
    ```powershell
    gh auth refresh --remove-scopes delete_repo
    ```
+   This takes the delete permission away. It may open the browser again, as in step 1. Check with `gh auth status` that `delete_repo` is no longer in **Token scopes**. The window can be closed afterwards.
 
 Deleting the repository on GitHub doesn't touch the folder on your PC.
 
@@ -432,12 +540,15 @@ To add an exception for this directory, call:
    git config --global --add safe.directory "D:/Projects/<repo>"
    ```
    To trust every repository inside a folder you own, end the path with `/*`, such as `"D:/Projects/*"`.
+   It prints nothing. **Went well:** the Git command that failed now works. The window can be closed: the setting is saved.
 2. **Run a single command without the check,** if you only need to look once (for example to copy your work out):
    ```powershell
    git -c "safe.directory=*" status
    ```
    This applies to that one command only.
 3. **Take ownership of the folder** in Explorer, which needs administrator rights: right-click it ▸ **Properties** ▸ **Security** ▸ **Advanced**, then **Change** next to **Owner**, and tick **Replace owner on subcontainers and objects**. Git then needs no exception.
+   - **After clicking Change:** in the box that opens, type your Windows account's name under **Enter the object name to select**, click **Check Names** (it underlines the name when found), then **OK**.
+   - Tick **Replace owner on subcontainers and objects**, then click **OK**, and **OK** again on **Properties**. Windows may ask for administrator permission (unsure of the wording). For a big folder it takes a while.
 
 > **Don't run `git config --global --add safe.directory "*"`.** It turns the protection off for every folder on your PC, permanently. Git only reads `safe.directory` from your global or system settings, or the command line, so a repository can't trust itself.
 
@@ -460,7 +571,7 @@ This is a notice, not an error. Your file is fine, and what's stored on GitHub u
 
 The common `.gitattributes` line `* text=auto` tells Git to **guess** whether each file is text. If Git guesses that a PDF is text, it converts its line-ending bytes, and the PDF can be damaged on GitHub, or for anyone who downloads the repository. The same can happen to other binary files.
 
-Tell Git which files are binary, so it never converts them. Save this as `.gitattributes` in the repository's top folder:
+Tell Git which files are binary, so it never converts them. Save this as `.gitattributes` in the repository's top folder (from Notepad, as for `.gitignore` in Section 6.1, with **Save as type** set to **All files (\*.\*)**):
 
 ```
 # Let Git detect text files and normalise their line endings
@@ -490,6 +601,10 @@ Tell Git which files are binary, so it never converts them. Save this as `.gitat
    git commit -m "Mark binary files in .gitattributes"
    git push
    ```
+   Run them in PowerShell in the repository's folder. `git add --renormalize .` re-applies the `.gitattributes` rules to every tracked file, `git add .` stages the rest, the commit saves it, and `git push` sends it to GitHub.
+   - **Went well:** the commit's summary, then `git push` ends with a line like `main -> main`.
+   - **`nothing to commit`:** no file needed changing. Skip to step 4.
+   - **The window:** keep it open until the push finishes, then it can be closed.
 4. Check a PDF arrived intact, with the hash comparison in Section 8.3.
 
 ---
